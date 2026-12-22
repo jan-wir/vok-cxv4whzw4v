@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" fill="#1F5FBF"/>
+  <clipPath id="s"><path d="M22 114a54 54 0 0 1 108 0q0 6-6 6H28q-6 0-6-6z"/></clipPath>
+  <g fill="#BFDCF7">
+    <path d="M28 108 8 121q12 7 28 0z"/>
+    <rect x="36" y="100" width="27" height="37" rx="12"/>
+    <rect x="89" y="100" width="27" height="37" rx="12"/>
+    <path d="M108 114q24 0 26-30h24q-2 44-50 42z"/>
+    <circle cx="147" cy="70" r="22"/>
+  </g>
+  <g clip-path="url(#s)">
+    <rect x="20" y="56" width="114" height="66" fill="#4A94E8"/>
+    <path d="M76 56v42M20 82h114M20 103h114" stroke="#fff" stroke-width="11"/>
+  </g>
+  <path d="M22 114a54 54 0 0 1 108 0q0 6-6 6H28q-6 0-6-6z" fill="none" stroke="#fff" stroke-width="6"/>
+  <circle cx="153" cy="66" r="5" fill="#123A7A"/>
+  <path d="M150 79q6 4 12-2" fill="none" stroke="#123A7A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M5 171V149h21v14h-11v-6M35 171V149h21v14h-11v-6M65 171V149h21v14h-11v-6M95 171V149h21v14h-11v-6M125 171V149h21v14h-11v-6M155 171V149h21v14h-11v-6M0 171h180" fill="none" stroke="#fff" stroke-width="4"/>
+</svg>
