@@ -71,7 +71,8 @@
   .cl-head p { margin: 0; color: var(--muted); font-size: .88rem; }
   .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); gap: .5rem; }
   .level { border: 0; background: var(--bg); border-radius: 1rem; padding: .65rem .7rem; text-align: left; display: flex; flex-direction: column; gap: .35rem; }
-  .level strong { font-size: .96rem; }
+  .level { min-width: 0; }
+  .level strong { font-size: .92rem; line-height: 1.25; max-width: 100%; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
   .meter { height: .45rem; background: var(--line); border-radius: 999px; overflow: hidden; }
   .meter i { display: block; height: 100%; background: var(--sun); border-radius: 999px; }
   .level.full .meter i { background: var(--mint); }
@@ -274,6 +275,44 @@
   summary { color: var(--muted); font-size: .9rem; cursor: pointer; }
   .empty { text-align: center; color: var(--muted); padding: 1.5rem .5rem; }
   .empty .face { font-size: 2.6rem; display: block; margin-bottom: .4rem; }
+
+  /* Spielen */
+  .tabs button { font-size: .92rem; padding-left: .2rem; padding-right: .2rem; flex: 1 1 auto; }
+  .best { color: var(--muted); font-weight: 700; font-size: .85rem; white-space: nowrap; }
+  .lesson .stars, .result .stars { color: inherit; white-space: nowrap; }
+  .stars .off { opacity: .22; filter: grayscale(1); font-size: inherit; }
+  .lesson .stars .off { font-size: inherit; }
+  .linkbtn { border: 0; background: transparent; color: var(--blue-deep); text-decoration: underline; font-size: .88rem; padding: .5rem; }
+  @media (prefers-color-scheme: dark) { .linkbtn { color: var(--blue); } }
+  .primary[disabled] { opacity: .45; cursor: default; }
+  .chat { display: flex; flex-direction: column; gap: .7rem; margin-bottom: 1rem; }
+  .bub { display: flex; align-items: flex-end; gap: .5rem; max-width: 92%; }
+  .bub .who { font-size: 1.6rem; line-height: 1; flex: none; }
+  .bub .btxt { background: var(--surface); border-radius: 1.2rem 1.2rem 1.2rem .3rem; padding: .65rem .9rem; box-shadow: 0 2px 0 var(--line); font-weight: 600; }
+  .bub.me { align-self: flex-end; flex-direction: row-reverse; }
+  .bub.me .btxt { background: var(--blue-soft); border-radius: 1.2rem 1.2rem .3rem 1.2rem; }
+  .bact { display: flex; align-items: center; gap: .4rem; margin-top: .4rem; flex-wrap: wrap; }
+  .tr { display: block; color: var(--muted); font-weight: 400; font-size: .92rem; margin-top: .2rem; }
+  .task { background: var(--blue-soft); border-radius: 1rem; padding: .7rem .9rem; margin: 0 0 .9rem; }
+  .slots, .bank { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .slots { min-height: 4rem; align-items: center; border: 2px dashed var(--line); border-radius: 1.1rem; padding: .6rem; margin-bottom: .9rem; }
+  .slots.good { border: 2px solid var(--mint); background: var(--mint-soft); }
+  .slots.bad { border: 2px solid var(--coral); background: var(--coral-soft); }
+  .slots .ph { color: var(--muted); font-size: .92rem; padding-left: .3rem; }
+  .bank { margin-bottom: 1.1rem; justify-content: center; }
+  .tile { border: 0; background: var(--surface); border-radius: .9rem; padding: .6rem .85rem; font-weight: 700; font-size: 1.05rem; box-shadow: 0 3px 0 var(--line); }
+  .tile.used { opacity: .25; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .9rem; }
+  .pad button { border: 0; background: var(--surface); border-radius: 1rem; padding: .7rem; font-size: 1.3rem; font-weight: 700; box-shadow: 0 3px 0 var(--line); }
+  .price.good { color: var(--mint); }
+  .price.bad { color: var(--coral); }
+  .ex-top .score { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .ex-top .score:first-of-type { flex: 1; }
+  .track { position: relative; height: 3.2rem; border-radius: 1.1rem; margin-bottom: 1rem; background: linear-gradient(90deg, #F6E3B4 0 82%, #7CC4F0 88%); overflow: hidden; }
+  .track .turtle { position: absolute; bottom: .3rem; font-size: 1.9rem; line-height: 1; transition: left .25s ease; }
+  .track .turtle i { display: inline-block; font-style: normal; transform: scaleX(-1); }
+  .track .sea { position: absolute; right: .3rem; bottom: .35rem; font-size: 1.6rem; line-height: 1; }
+  @media (prefers-reduced-motion: reduce) { .track .turtle { transition: none; } }
 </style>
 </head>
 <body>
@@ -396,7 +435,7 @@ var VOCAB = [
       { el: "Χωρίς κρέας", de: "Ohne Fleisch" },
       { el: "Πόσο κάνει;", de: "Was kostet das?", alt: ["Wie viel kostet das"] },
       { el: "Νόστιμο!", de: "Lecker!", alt: ["Köstlich"] },
-      { el: "Στην υγειά μας!", de: "Prost!", alt: ["Zum Wohl", "Auf unsere Gesundheit"] },
+      { el: "Στην υγειά μας!", de: "Prost!", elAlt: ["Γεια μας!"], alt: ["Zum Wohl", "Auf unsere Gesundheit"] },
       { el: "Καλή όρεξη!", de: "Guten Appetit!" }
     ]},
     { id: "e3", name: "Easy 3", words: [
@@ -1247,6 +1286,463 @@ typisch: `
 `
 };
 
+/* =========================================================
+   Neue Lektionen (kompakt): griechisch|deutsch|Hinweis|weitere richtige Schreibweise
+   ========================================================= */
+function lvl(id, name, text) {
+  return { id: id, name: name, words: text.trim().split("\n").map(function (line) {
+    var p = line.split("|").map(function (x) { return x.trim(); });
+    var w = { el: p[0], de: p[1] };
+    if (p[2]) w.hint = p[2];
+    if (p[3]) w.elAlt = p[3].split("/");
+    return w;
+  }) };
+}
+var MORE_LEVELS = {
+  smalltalk: [
+    lvl("n1", "Grüße & ich", `
+Καληνύχτα|Gute Nacht|nur zum Abschied
+Γεια σας|Guten Tag|höflich oder zu mehreren
+Γεια μας!|Prost!|kurz, unter Freunden|Στην υγειά μας!
+Αντίο|Auf Wiedersehen
+Καλό βράδυ|Schönen Abend|zum Abschied
+Με λένε Άννα|Ich heiße Anna
+Μένω στη Γερμανία|Ich wohne in Deutschland
+Δεν ξέρω|Ich weiß nicht`),
+    lvl("n2", "Nachfragen", `
+Πώς λέγεται αυτό στα ελληνικά;|Wie heißt das auf Griechisch?
+Τι σημαίνει αυτό;|Was bedeutet das?
+Μπορείτε να το επαναλάβετε;|Können Sie das wiederholen?
+Μπορείτε να με βοηθήσετε;|Können Sie mir helfen?
+Μπορείτε να το γράψετε;|Können Sie das aufschreiben?
+Μαθαίνω ελληνικά|Ich lerne Griechisch
+Με συγχωρείτε|Entschuldigen Sie
+Μια στιγμή, παρακαλώ|Einen Moment, bitte`)
+  ],
+  taverne: [
+    lvl("n1", "Extrawünsche", `
+Είμαι χορτοφάγος|Ich bin Vegetarier|gilt auch für: Vegetarierin
+Είμαι βίγκαν|Ich bin vegan
+Δεν τρώω κρέας|Ich esse kein Fleisch
+Έχω αλλεργία στους ξηρούς καρπούς|Ich bin allergisch gegen Nüsse
+Έχει γάλα μέσα;|Ist da Milch drin?
+Χωρίς κρεμμύδι, παρακαλώ|Ohne Zwiebeln, bitte
+Τι προτείνετε;|Was empfehlen Sie?
+Ένα μπουκάλι νερό|Eine Flasche Wasser`)
+  ],
+  zahlen: [
+    lvl("n1", "13 bis 19", `
+δεκατρία|dreizehn
+δεκατέσσερα|vierzehn
+δεκαπέντε|fünfzehn
+δεκαέξι|sechzehn|auch: δεκάξι|δεκάξι
+δεκαεπτά|siebzehn|auch: δεκαεφτά|δεκαεφτά
+δεκαοκτώ|achtzehn|auch: δεκαοχτώ|δεκαοχτώ
+δεκαεννέα|neunzehn|auch: δεκαεννιά|δεκαεννιά`),
+    lvl("n2", "60 bis 500", `
+εξήντα|sechzig
+εβδομήντα|siebzig
+ογδόντα|achtzig
+ενενήντα|neunzig
+διακόσια|zweihundert
+τριακόσια|dreihundert
+τετρακόσια|vierhundert
+πεντακόσια|fünfhundert`)
+  ],
+  unterwegs: [
+    lvl("n1", "Zimmer & WLAN", `
+Έχετε ελεύθερο δωμάτιο;|Haben Sie ein freies Zimmer?
+Έχετε ίντερνετ;|Haben Sie Internet?|auch: Έχετε Wi-Fi;|Έχετε Wi-Fi;/Έχετε γουάι φάι;
+ο κωδικός|das Passwort|auch: Code
+Ποιος είναι ο κωδικός;|Wie ist das Passwort?
+το πρωινό|das Frühstück
+το κλιματιστικό|die Klimaanlage
+το ασανσέρ|der Aufzug
+ο όροφος|das Stockwerk`)
+  ],
+  gesundheit: [
+    lvl("n1", "Notfall", `
+η αστυνομία|die Polizei
+Καλέστε την αστυνομία!|Rufen Sie die Polizei!
+Καλέστε ασθενοφόρο!|Rufen Sie einen Krankenwagen!
+Χάθηκα|Ich habe mich verlaufen
+Έχασα το πορτοφόλι μου|Ich habe meinen Geldbeutel verloren
+Μου έκλεψαν την τσάντα|Mir wurde die Tasche gestohlen
+το διαβατήριο|der Reisepass
+η πρεσβεία|die Botschaft`)
+  ]
+};
+/* gleich nach Small Talk einsortiert: ohne diese Wörter geht kein Satz */
+var CORE_CATS = [
+  { id: "verben", name: "Verben", emoji: "🏃", levels: [
+    lvl("e1", "Top 8", `
+είμαι|ich bin
+έχω|ich habe
+θέλω|ich will
+μπορώ|ich kann
+πρέπει|man muss
+κάνω|ich mache
+πάω|ich gehe|auch: ich fahre
+ξέρω|ich weiß|auch: ich kenne`),
+    lvl("e2", "Essen & Kaufen", `
+τρώω|ich esse
+πίνω|ich trinke
+αγοράζω|ich kaufe
+πληρώνω|ich bezahle
+παίρνω|ich nehme
+δίνω|ich gebe
+ψάχνω|ich suche
+βρίσκω|ich finde`),
+    lvl("e3", "Verstehen & Reden", `
+λέω|ich sage
+μιλάω|ich spreche
+ρωτάω|ich frage
+καταλαβαίνω|ich verstehe
+ακούω|ich höre
+βλέπω|ich sehe
+διαβάζω|ich lese
+μαθαίνω|ich lerne`),
+    lvl("e4", "Auf Reisen", `
+έρχομαι|ich komme
+φεύγω|ich fahre ab|auch: ich gehe weg
+φτάνω|ich komme an
+περιμένω|ich warte
+μένω|ich wohne|auch: ich bleibe
+οδηγώ|ich fahre Auto
+στρίβω|ich biege ab
+σταματάω|ich halte an`),
+    lvl("e5", "Alltag", `
+κοιμάμαι|ich schlafe
+ξυπνάω|ich wache auf
+δουλεύω|ich arbeite
+μαγειρεύω|ich koche
+κάθομαι|ich sitze
+χορεύω|ich tanze
+βοηθάω|ich helfe
+χρειάζομαι|ich brauche`)
+  ]},
+  { id: "klein", name: "Kleine Wörter", emoji: "💬", levels: [
+    lvl("e1", "Verbinden", `
+και|und
+αλλά|aber
+ή|oder
+με|mit
+χωρίς|ohne
+για|für
+από|von|auch: aus
+σε|in|auch: an, zu`),
+    lvl("e2", "Fragewörter", `
+τι|was
+πού|wo|auch: wohin
+πότε|wann
+πώς|wie
+πόσο|wie viel
+ποιος|wer
+γιατί|warum|auch: weil`),
+    lvl("e3", "Hier & wie viel", `
+εδώ|hier
+εκεί|dort
+πολύ|sehr|auch: viel
+λίγο|ein bisschen
+όλα|alles
+τίποτα|nichts
+κάτι|etwas
+μαζί|zusammen`),
+    lvl("e4", "Ich, du, wir", `
+εγώ|ich
+εσύ|du
+αυτός|er
+αυτή|sie (Einzahl)
+αυτό|es
+εμείς|wir
+εσείς|ihr|auch: Sie (höflich)`)
+  ]},
+  { id: "eigenschaften", name: "Eigenschaften", emoji: "✨", levels: [
+    lvl("e1", "Gegensätze 1", `
+μεγάλος|groß
+μικρός|klein
+καλός|gut
+κακός|schlecht
+ζεστός|warm|auch: heiß
+κρύος|kalt
+φτηνός|billig
+ακριβός|teuer`),
+    lvl("e2", "Gegensätze 2", `
+ανοιχτός|offen
+κλειστός|geschlossen
+γεμάτος|voll
+άδειος|leer
+καθαρός|sauber
+βρόμικος|schmutzig
+εύκολος|einfach
+δύσκολος|schwierig`),
+    lvl("e3", "Essen & Gefühl", `
+γλυκός|süß
+αλμυρός|salzig
+φρέσκος|frisch
+νόστιμος|lecker
+κουρασμένος|müde
+άρρωστος|krank
+ευτυχισμένος|glücklich
+ήσυχος|ruhig`)
+  ]}
+];
+var LATE_CATS = [
+  { id: "farben", name: "Farben", emoji: "🎨", levels: [
+    lvl("e1", "Grundfarben", `
+κόκκινος|rot
+μπλε|blau
+πράσινος|grün
+κίτρινος|gelb
+άσπρος|weiß
+μαύρος|schwarz
+γκρι|grau
+καφέ|braun`),
+    lvl("e2", "Mehr Farben", `
+πορτοκαλί|orange
+ροζ|rosa
+μωβ|lila
+γαλάζιος|hellblau
+χρυσός|golden
+ασημένιος|silbern`)
+  ]},
+  { id: "einkaufen", name: "Einkaufen", emoji: "🛍️", levels: [
+    lvl("e1", "Im Laden", `
+το μαγαζί|das Geschäft
+το σούπερ μάρκετ|der Supermarkt
+το περίπτερο|der Kiosk
+η αγορά|der Markt
+το ταμείο|die Kasse
+το καλάθι|der Korb
+η τιμή|der Preis
+η απόδειξη|die Quittung`),
+    lvl("e2", "Bezahlen", `
+τα λεφτά|das Geld
+τα ψιλά|das Kleingeld
+η κάρτα|die Karte|zum Bezahlen
+μισό κιλό|ein halbes Kilo
+Πόσο κοστίζει;|Wie viel kostet es?
+Θα το πάρω|Ich nehme es
+Είναι πολύ ακριβό|Das ist zu teuer
+Μπορώ να πληρώσω με κάρτα;|Kann ich mit Karte zahlen?`)
+  ]},
+  { id: "kleidung", name: "Kleidung", emoji: "👕", levels: [
+    lvl("e1", "Easy 1", `
+τα ρούχα|die Kleidung
+το μπλουζάκι|das T-Shirt
+το παντελόνι|die Hose
+το φόρεμα|das Kleid
+τα παπούτσια|die Schuhe
+το καπέλο|der Hut
+η τσάντα|die Tasche
+το πορτοφόλι|der Geldbeutel`),
+    lvl("e2", "Easy 2", `
+το πουκάμισο|das Hemd
+το σορτς|die Shorts
+η φούστα|der Rock
+το μπουφάν|die Jacke
+οι σαγιονάρες|die Flip-Flops
+τα σανδάλια|die Sandalen
+οι κάλτσες|die Socken
+το ρολόι|die Uhr`)
+  ]},
+  { id: "wetter", name: "Wetter", emoji: "⛅", levels: [
+    lvl("e1", "Easy 1", `
+ο καιρός|das Wetter
+Τι καιρό κάνει;|Wie ist das Wetter?
+Κάνει ζέστη|Es ist heiß
+Κάνει κρύο|Es ist kalt
+Φυσάει|Es ist windig
+βρέχει|es regnet
+το σύννεφο|die Wolke
+ο ουρανός|der Himmel`),
+    lvl("e2", "Easy 2", `
+το χιόνι|der Schnee
+η καταιγίδα|das Gewitter
+ο κεραυνός|der Blitz
+η ομίχλη|der Nebel
+η θερμοκρασία|die Temperatur
+η υγρασία|die Feuchtigkeit
+το μελτέμι|der Meltemi|Sommerwind in der Ägäis
+το ουράνιο τόξο|der Regenbogen`)
+  ]},
+  { id: "haus", name: "Haus & Alltag", emoji: "🏠", levels: [
+    lvl("e1", "Wohnen", `
+το σπίτι|das Haus
+η πόρτα|die Tür
+το παράθυρο|das Fenster
+η κουζίνα|die Küche
+το μπάνιο|das Bad
+το κρεβάτι|das Bett
+το τραπέζι|der Tisch
+το φως|das Licht`),
+    lvl("e2", "In der Küche", `
+το πιάτο|der Teller
+το ποτήρι|das Glas
+το φλιτζάνι|die Tasse
+το μαχαίρι|das Messer
+το πιρούνι|die Gabel
+το κουτάλι|der Löffel
+το μπουκάλι|die Flasche
+η κατσαρόλα|der Kochtopf`),
+    lvl("e3", "Dinge im Alltag", `
+το κινητό|das Handy
+ο φορτιστής|das Ladegerät
+το σαπούνι|die Seife
+η οδοντόβουρτσα|die Zahnbürste
+η οδοντόκρεμα|die Zahnpasta
+το χαρτί υγείας|das Toilettenpapier
+το μαξιλάρι|das Kissen
+η κουβέρτα|die Decke`)
+  ]}
+];
+
+/* =========================================================
+   Satzbaukasten: griechisch|deutsch|überzähliges Wort|andere richtige Reihenfolgen (mit / getrennt)
+   ========================================================= */
+var SENTENCES = `
+Πού είναι η παραλία;|Wo ist der Strand?|το|Η παραλία πού είναι
+Έχετε ένα τραπέζι για δύο;|Haben Sie einen Tisch für zwei?|μια
+Δεν καταλαβαίνω ελληνικά|Ich verstehe kein Griechisch|όχι|Ελληνικά δεν καταλαβαίνω
+Η θάλασσα είναι ζεστή σήμερα|Das Meer ist heute warm|ζεστό|Σήμερα η θάλασσα είναι ζεστή/Η θάλασσα σήμερα είναι ζεστή/Σήμερα είναι ζεστή η θάλασσα/Είναι ζεστή η θάλασσα σήμερα/Είναι ζεστή σήμερα η θάλασσα
+Μου αρέσει το παγωτό|Ich mag Eis|αρέσουν|Το παγωτό μου αρέσει
+Μου αρέσουν οι γάτες|Ich mag Katzen|αρέσει|Οι γάτες μου αρέσουν
+Αύριο θα πάμε στην παραλία|Morgen gehen wir an den Strand|στο|Θα πάμε αύριο στην παραλία/Θα πάμε στην παραλία αύριο
+Θέλω να πληρώσω με κάρτα|Ich möchte mit Karte zahlen|για|Με κάρτα θέλω να πληρώσω
+Πίνω καφέ χωρίς ζάχαρη|Ich trinke Kaffee ohne Zucker|με|Χωρίς ζάχαρη πίνω καφέ/Καφέ πίνω χωρίς ζάχαρη
+Το δωμάτιο έχει μπάνιο|Das Zimmer hat ein Bad|είναι|Έχει μπάνιο το δωμάτιο/Μπάνιο έχει το δωμάτιο
+Ο γιατρός είναι στο νοσοκομείο|Der Arzt ist im Krankenhaus|στη|Στο νοσοκομείο είναι ο γιατρός/Είναι στο νοσοκομείο ο γιατρός/Είναι ο γιατρός στο νοσοκομείο
+Πότε φεύγει το πλοίο;|Wann fährt das Schiff ab?|πού|Το πλοίο πότε φεύγει
+Πόσο κάνει το καρπούζι;|Was kostet die Wassermelone?|κάνουν|Το καρπούζι πόσο κάνει
+Πονάει το κεφάλι μου|Mein Kopf tut weh|πονάνε|Το κεφάλι μου πονάει
+Η γάτα κοιμάται στον ήλιο|Die Katze schläft in der Sonne|στη|Στον ήλιο κοιμάται η γάτα/Κοιμάται η γάτα στον ήλιο/Κοιμάται στον ήλιο η γάτα/Η γάτα στον ήλιο κοιμάται
+Το ψάρι είναι πολύ φρέσκο|Der Fisch ist sehr frisch|φρέσκος|Είναι πολύ φρέσκο το ψάρι/Πολύ φρέσκο είναι το ψάρι
+Δεν έχω ψιλά|Ich habe kein Kleingeld|όχι|Ψιλά δεν έχω
+Υπάρχει φαρμακείο εδώ κοντά;|Gibt es hier in der Nähe eine Apotheke?|είναι|Υπάρχει εδώ κοντά φαρμακείο/Εδώ κοντά υπάρχει φαρμακείο/Φαρμακείο υπάρχει εδώ κοντά
+Θέλω μια μπίρα και ένα νερό|Ich möchte ein Bier und ein Wasser|έναν|Θέλω ένα νερό και μια μπίρα
+Δεν θέλω κρεμμύδι στη σαλάτα|Ich möchte keine Zwiebeln im Salat|στο|Στη σαλάτα δεν θέλω κρεμμύδι/Κρεμμύδι δεν θέλω στη σαλάτα/Δεν θέλω στη σαλάτα κρεμμύδι
+Η αδερφή μου μένει στην Αθήνα|Meine Schwester wohnt in Athen|μένω|Στην Αθήνα μένει η αδερφή μου/Μένει στην Αθήνα η αδερφή μου/Μένει η αδερφή μου στην Αθήνα
+Πρέπει να πάω στο φαρμακείο|Ich muss zur Apotheke gehen|στη|Στο φαρμακείο πρέπει να πάω
+Χθες ήμουν στη θάλασσα|Gestern war ich am Meer|είμαι|Ήμουν στη θάλασσα χθες/Ήμουν χθες στη θάλασσα/Στη θάλασσα ήμουν χθες
+Μπορείτε να με βοηθήσετε;|Können Sie mir helfen?|μου
+Κάνει πολλή ζέστη σήμερα|Heute ist es sehr heiß|κρύο|Σήμερα κάνει πολλή ζέστη/Πολλή ζέστη κάνει σήμερα/Κάνει σήμερα πολλή ζέστη
+Ο καφές είναι πικρός αλλά νόστιμος|Der Kaffee ist bitter, aber lecker|νόστιμη|Είναι πικρός αλλά νόστιμος ο καφές
+Περιμένουμε το λεωφορείο|Wir warten auf den Bus|περιμένω|Το λεωφορείο περιμένουμε
+Δεν τρώω κρέας|Ich esse kein Fleisch|τρώει|Κρέας δεν τρώω
+Το σπίτι μου είναι κοντά στη θάλασσα|Mein Haus ist nah am Meer|μακριά|Κοντά στη θάλασσα είναι το σπίτι μου/Είναι κοντά στη θάλασσα το σπίτι μου
+Πού είναι η στάση του λεωφορείου;|Wo ist die Bushaltestelle?|το|Η στάση του λεωφορείου πού είναι
+`.trim().split("\n").map(function (line) {
+  var p = line.split("|");
+  return { el: p[0], de: p[1], x: p[2] ? p[2].split(" ") : [], alt: p[3] ? p[3].split("/") : [] };
+});
+
+/* =========================================================
+   Rollenspiele
+   pick:  o = [Antwort, warum falsch] – die erste ist richtig
+   build: el (+ alt), x = überzählige Wörter
+   und:   verstehen, Antworten auf Deutsch
+   price: Preis hören, wird bei jedem Spiel neu gewürfelt ({p} = Zahlwort)
+   ========================================================= */
+var SCENES = [
+  { id: "taverne", name: "In der Taverne", emoji: "🍷", who: "👨‍🍳", desc: "Tisch, Bestellung, Rechnung", end: "Satt und glücklich am Meer.", steps: [
+    { npc: "Καλησπέρα σας! Πόσα άτομα είστε;", de: "Guten Abend! Wie viele Personen sind Sie?", task: "Grüß zurück und bitte um einen Tisch für zwei.", o: [
+      ["Καλησπέρα! Ένα τραπέζι για δύο, παρακαλώ."],
+      ["Καλησπέρα! Τον λογαριασμό, παρακαλώ.", "Das ist die Rechnung – die kommt erst am Schluss."],
+      ["Καληνύχτα! Ένα τραπέζι για δύο, παρακαλώ.", "Καληνύχτα sagt man nur zum Abschied."]] },
+    { npc: "Ελάτε, εδώ κοντά στη θάλασσα. Τι θα πιείτε;", de: "Kommen Sie, hier nah am Meer. Was möchten Sie trinken?", task: "Bestell ein Wasser und einen Weißwein.", build: "Ένα νερό και ένα λευκό κρασί", x: ["έναν", "κόκκινο"], alt: ["Ένα λευκό κρασί και ένα νερό"] },
+    { npc: "Ωραία! Και τι θα φάτε;", de: "Schön! Und was möchten Sie essen?", task: "Frag, ob der Fisch frisch ist.", o: [
+      ["Είναι φρέσκο το ψάρι;"],
+      ["Είναι φρέσκος ο καφές;", "Du fragst gerade nach dem Kaffee."],
+      ["Πού είναι το ψάρι;", "πού = wo. Du fragst, wo der Fisch ist."]] },
+    { npc: "Φυσικά! Είναι σημερινό.", de: "Natürlich! Er ist von heute.", task: "Bestell den Fisch und einen Bauernsalat ohne Zwiebeln.", o: [
+      ["Τότε θέλω το ψάρι και μια χωριάτικη χωρίς κρεμμύδι."],
+      ["Τότε θέλω το ψάρι και μια χωριάτικη με κρεμμύδι.", "με = mit. Du brauchst χωρίς = ohne."],
+      ["Τότε θέλω το χταπόδι και μια χωριάτικη χωρίς κρεμμύδι.", "το χταπόδι ist der Oktopus."]] },
+    { npc: "Ορίστε! Καλή όρεξη!", de: "Bitte schön! Guten Appetit!", task: "Bedank dich.", o: [
+      ["Ευχαριστώ πολύ!"],
+      ["Παρακαλώ!", "παρακαλώ = bitte."],
+      ["Συγγνώμη!", "συγγνώμη = Entschuldigung."]] },
+    { npc: "Όλα καλά; Σας αρέσει το φαγητό;", de: "Alles gut? Schmeckt Ihnen das Essen?", task: "Lob das Essen.", o: [
+      ["Ναι, είναι πολύ νόστιμο!"],
+      ["Ναι, είναι πολύ ακριβό!", "ακριβό = teuer. Das hört niemand gern."],
+      ["Όχι, δεν πειράζει.", "Das heißt: Nein, macht nichts."]] },
+    { npc: "Χαίρομαι! Θέλετε κάτι άλλο;", de: "Das freut mich! Möchten Sie noch etwas?", task: "Sag „Nein, danke“ und bitte um die Rechnung.", build: "Όχι ευχαριστώ τον λογαριασμό παρακαλώ", x: ["κατάλογο", "ο"], alt: ["Όχι ευχαριστώ παρακαλώ τον λογαριασμό"] },
+    { npc: "Είναι {p} ευρώ.", de: "Das macht {n} Euro.", task: "Wie viel musst du bezahlen?", price: [23, 48] },
+    { npc: "Ευχαριστώ! Καλό βράδυ!", de: "Danke! Schönen Abend!", task: "Verabschiede dich.", o: [
+      ["Καλό βράδυ! Γεια σας!"],
+      ["Καλημέρα σας!", "Das heißt Guten Morgen."],
+      ["Καλή όρεξη!", "Guten Appetit – aber ihr seid schon fertig."]] }
+  ]},
+  { id: "camping", name: "Am Campingplatz", emoji: "⛺", who: "👩‍💼", desc: "Platz, Strom, Duschen", end: "Das Zelt steht. Die Zikaden singen.", steps: [
+    { npc: "Καλημέρα! Πώς μπορώ να σας βοηθήσω;", de: "Guten Morgen! Wie kann ich Ihnen helfen?", task: "Frag, ob es Platz für ein Zelt gibt.", build: "Έχετε θέση για μια σκηνή", q: true, x: ["ένα", "με"] },
+    { npc: "Ναι, βέβαια. Για πόσες νύχτες;", de: "Ja, sicher. Für wie viele Nächte?", task: "Für drei Nächte.", o: [
+      ["Για τρεις νύχτες."],
+      ["Για τρία νύχτες.", "η νύχτα ist weiblich, deshalb τρεις."],
+      ["Για τρεις μήνες.", "ο μήνας = der Monat. So lange?"]] },
+    { npc: "Θέλετε και ρεύμα;", de: "Möchten Sie auch Strom?", task: "Sag ja und frag, wo es Schatten gibt.", o: [
+      ["Ναι, παρακαλώ. Πού έχει σκιά;"],
+      ["Ναι, παρακαλώ. Πού έχει ήλιο;", "ο ήλιος = die Sonne. Davon gibt es genug."],
+      ["Όχι, ευχαριστώ. Πού έχει σκιά;", "όχι = nein. Dann gibt es keinen Strom."]] },
+    { npc: "Εκεί, κάτω από τα δέντρα.", de: "Dort, unter den Bäumen.", task: "Frag, wo die Duschen sind.", o: [
+      ["Πού είναι τα ντους;"],
+      ["Πού είναι τα σκουπίδια;", "τα σκουπίδια = der Müll."],
+      ["Πόσο κάνουν τα ντους;", "Du fragst nach dem Preis."]] },
+    { npc: "Πηγαίνετε ευθεία και μετά αριστερά.", de: "Gehen Sie geradeaus und dann links.", task: "Wo musst du lang?", und: true, o: [
+      ["Geradeaus, dann links"],
+      ["Geradeaus, dann rechts", "rechts wäre δεξιά."],
+      ["Erst links, dann geradeaus", "μετά = danach. Zuerst kommt ευθεία."]] },
+    { npc: "Είναι {p} ευρώ τη νύχτα.", de: "Es kostet {n} Euro pro Nacht.", task: "Was kostet eine Nacht?", price: [12, 29] },
+    { npc: "Ωραία. Καλή διαμονή!", de: "Schön. Angenehmen Aufenthalt!", task: "Bedank dich und sag „bis später“.", o: [
+      ["Ευχαριστώ, τα λέμε!"],
+      ["Συγγνώμη, δεν ξέρω.", "Das heißt: Entschuldigung, ich weiß nicht."],
+      ["Ευχαριστώ, καλό ταξίδι!", "Gute Reise – aber hier verreist gerade niemand."]] }
+  ]},
+  { id: "faehre", name: "Am Fährhafen", emoji: "⛴️", who: "🧑‍✈️", desc: "Tickets, Uhrzeit, Abfahrt", end: "Leinen los – auf nach Naxos!", steps: [
+    { npc: "Καλημέρα σας! Πού θέλετε να πάτε;", de: "Guten Morgen! Wohin möchten Sie?", task: "Kauf zwei Tickets nach Naxos.", build: "Δύο εισιτήρια για τη Νάξο παρακαλώ", x: ["εισιτήριο", "από"], alt: ["Παρακαλώ δύο εισιτήρια για τη Νάξο"] },
+    { npc: "Για σήμερα ή για αύριο;", de: "Für heute oder für morgen?", task: "Für morgen früh.", o: [
+      ["Για αύριο το πρωί."],
+      ["Για σήμερα το βράδυ.", "Das ist heute Abend."],
+      ["Για χθες το πρωί.", "χθες = gestern. Das Schiff ist weg."]] },
+    { npc: "Έχετε αυτοκίνητο;", de: "Haben Sie ein Auto?", task: "Nein, ihr habt kein Auto.", o: [
+      ["Όχι, δεν έχουμε αυτοκίνητο."],
+      ["Όχι, δεν είμαστε αυτοκίνητο.", "είμαστε = wir sind. Ihr seid tatsächlich kein Auto."],
+      ["Ναι, έχουμε αυτοκίνητο.", "ναι heißt ja, auch wenn es wie „nein“ klingt."]] },
+    { npc: "Εντάξει, κανένα πρόβλημα.", de: "In Ordnung, kein Problem.", task: "Frag, um wie viel Uhr das Schiff abfährt.", build: "Τι ώρα φεύγει το πλοίο", q: true, x: ["φτάνει", "η"], alt: ["Το πλοίο τι ώρα φεύγει"] },
+    { npc: "Φεύγει στις οκτώ και μισή.", de: "Es fährt um halb neun ab.", task: "Wann fährt das Schiff ab?", und: true, o: [
+      ["Um 8:30 Uhr"],
+      ["Um 7:30 Uhr", "Vorsicht: οκτώ και μισή = acht UND eine halbe Stunde, nicht „halb acht“."],
+      ["Um 8:15 Uhr", "Viertel nach wäre και τέταρτο."]] },
+    { npc: "Τα δύο εισιτήρια κάνουν {p} ευρώ.", de: "Die zwei Tickets kosten {n} Euro.", task: "Was kosten die Tickets?", price: [61, 98] },
+    { npc: "Ορίστε τα εισιτήριά σας. Καλό ταξίδι!", de: "Hier sind Ihre Tickets. Gute Reise!", task: "Bedank dich und verabschiede dich.", o: [
+      ["Ευχαριστώ πολύ! Γεια σας!"],
+      ["Ευχαριστώ πολύ! Καλή όρεξη!", "Das heißt Guten Appetit."],
+      ["Βοήθεια!", "Das heißt Hilfe! So schlimm wird die Fahrt nicht."]] }
+  ]},
+  { id: "apotheke", name: "In der Apotheke", emoji: "💊", who: "👩‍⚕️", desc: "Beschwerden, Allergie, Einnahme", end: "Ab in den Schatten und viel trinken!", steps: [
+    { npc: "Γεια σας! Τι έχετε;", de: "Guten Tag! Was fehlt Ihnen?", task: "Sag, dass du Kopfschmerzen hast.", build: "Πονάει το κεφάλι μου", x: ["η", "κοιλιά"], alt: ["Το κεφάλι μου πονάει"] },
+    { npc: "Έχετε πυρετό;", de: "Haben Sie Fieber?", task: "Nein, aber dir ist schwindelig.", o: [
+      ["Όχι, αλλά ζαλίζομαι."],
+      ["Όχι, αλλά πεινάω.", "πεινάω = ich habe Hunger."],
+      ["Ναι, και ζαλίζομαι.", "ναι = ja. Du hast aber kein Fieber."]] },
+    { npc: "Ήσασταν πολλές ώρες στον ήλιο;", de: "Waren Sie viele Stunden in der Sonne?", task: "Ja, gestern am Strand.", o: [
+      ["Ναι, χθες στην παραλία."],
+      ["Ναι, αύριο στην παραλία.", "αύριο = morgen."],
+      ["Ναι, χθες στο νοσοκομείο.", "το νοσοκομείο = das Krankenhaus."]] },
+    { npc: "Α, είναι από τον ήλιο. Έχετε κάποια αλλεργία;", de: "Ah, das kommt von der Sonne. Haben Sie eine Allergie?", task: "Ja, gegen Aspirin.", o: [
+      ["Ναι, έχω αλλεργία στην ασπιρίνη."],
+      ["Όχι, δεν έχω αλλεργία.", "Das wäre hier gefährlich: Du hast eine Allergie."],
+      ["Ναι, θέλω μια ασπιρίνη.", "Du bittest gerade um ein Aspirin!"]] },
+    { npc: "Τότε πάρτε αυτό το χάπι, δύο φορές τη μέρα, μετά το φαγητό.", de: "Dann nehmen Sie diese Tablette, zweimal am Tag, nach dem Essen.", task: "Wie nimmst du die Tabletten?", und: true, o: [
+      ["Zweimal am Tag, nach dem Essen"],
+      ["Zweimal am Tag, vor dem Essen", "μετά = nach. Vor wäre πριν."],
+      ["Einmal am Tag, nach dem Essen", "δύο φορές = zweimal."]] },
+    { npc: "Είναι {p} ευρώ.", de: "Das macht {n} Euro.", task: "Wie viel musst du bezahlen?", price: [6, 19] },
+    { npc: "Περαστικά!", de: "Gute Besserung!", task: "Bedank dich.", o: [
+      ["Ευχαριστώ πολύ!"],
+      ["Χρόνια πολλά!", "Das sagt man zum Geburtstag oder Namenstag."],
+      ["Στην υγειά μας!", "Das heißt Prost."]] }
+  ]}
+];
 
 var GROUPS = [
   { id: "start", name: "Erste Schritte" },
@@ -2260,7 +2756,12 @@ Object.keys(ADD_LEVELS).forEach(function (cid) {
   var c = VOCAB.filter(function (x) { return x.id === cid; })[0];
   if (c) ADD_LEVELS[cid].forEach(function (l) { c.levels.push(l); });
 });
-NEW_CATS.forEach(function (c) { VOCAB.push(c); });
+Object.keys(MORE_LEVELS).forEach(function (cid) {
+  var c = VOCAB.concat(NEW_CATS).filter(function (x) { return x.id === cid; })[0];
+  if (c) MORE_LEVELS[cid].forEach(function (l) { c.levels.push(l); });
+});
+Array.prototype.splice.apply(VOCAB, [1, 0].concat(CORE_CATS));
+NEW_CATS.concat(LATE_CATS).forEach(function (c) { VOCAB.push(c); });
 
 var ALL_WORDS = [];
 VOCAB.forEach(function (c) {
@@ -2272,6 +2773,7 @@ VOCAB.forEach(function (c) {
 var STEPS = [
   { id: "mc-gd", mode: "mc", dir: "gd", label: "Auswahl", sub: "Griechisch → Deutsch" },
   { id: "mc-dg", mode: "mc", dir: "dg", label: "Auswahl", sub: "Deutsch → Griechisch" },
+  { id: "hear", mode: "hear", dir: "gd", label: "Hören", sub: "Nur hören, dann auswählen" },
   { id: "gap1", mode: "gap1", dir: "dg", label: "Lücken: leicht", sub: "Eine Lücke im griechischen Wort" },
   { id: "gap2", mode: "gap2", dir: "dg", label: "Lücken: schwer", sub: "Mehrere Lücken" },
   { id: "write", mode: "write", dir: "dg", label: "Ganz schreiben", sub: "Das ganze Wort tippen" }
@@ -2340,7 +2842,7 @@ function greekToLatin(s) {
    ========================================================= */
 var STORE_KEY = "griechisch-trainer-v1";
 var P = loadProgress();
-function blankProgress() { return { steps: {}, gopen: {}, gdone: {}, ws: {}, gs: {}, rate: 0.85, voice: "" }; }
+function blankProgress() { return { steps: {}, gopen: {}, gdone: {}, ws: {}, gs: {}, best: {}, rate: 0.85, voice: "" }; }
 function applyData(d, base) {
   base.steps = d.steps || {};
   base.gopen = d.gopen || {};
@@ -2348,6 +2850,7 @@ function applyData(d, base) {
   Object.keys(base.gdone).forEach(function (k) { base.gopen[k] = true; });
   base.ws = d.ws || {};
   base.gs = d.gs || {};
+  base.best = d.best || {};
   return base;
 }
 function loadProgress() {
@@ -2365,13 +2868,34 @@ function loadProgress() {
 }
 function saveProgress() { try { localStorage.setItem(STORE_KEY, JSON.stringify(P)); } catch (e) {} }
 function exportData() {
-  return JSON.stringify({ app: "johannukabula", v: 2, saved: new Date().toISOString(), steps: P.steps, gopen: P.gopen, gdone: P.gdone, ws: P.ws, gs: P.gs });
+  return JSON.stringify({ app: "johannukabula", v: 2, saved: new Date().toISOString(), steps: P.steps, gopen: P.gopen, gdone: P.gdone, ws: P.ws, gs: P.gs, best: P.best });
 }
 
 /* Statistik */
 function wstat(el) { return P.ws[el] || [0, 0]; }
 function gstat(id) { return P.gs[id] || [0, 0]; }
-function addW(el, ok) { var s = wstat(el).slice(); s[0]++; if (ok) s[1]++; P.ws[el] = s; }
+/* P.ws[wort] = [geübt, richtig, zuletzt (ms), Stufe 0–5]; ältere Stände haben nur die ersten zwei */
+var BOX_DAYS = [0, 1, 3, 7, 14, 30], HOUR = 3600000;
+function addW(el, ok) {
+  var s = wstat(el).slice(), now = Date.now(), last = s[2] || 0, box = s[3] || 0;
+  s[0]++; if (ok) s[1]++;
+  // Aufsteigen nur mit Abstand, damit mehrfaches Üben am selben Tag nicht als „gemerkt“ zählt
+  if (!ok) box = 0;
+  else if (now - last > (box ? 8 * HOUR : HOUR / 6)) box = Math.min(5, box + 1);
+  s[2] = now; s[3] = box;
+  P.ws[el] = s;
+}
+function practicedWords() { return ALL_WORDS.filter(function (w) { return wstat(w.el)[0] > 0; }); }
+function isDue(w) { var s = wstat(w.el); return Date.now() - (s[2] || 0) >= BOX_DAYS[s[3] || 0] * 24 * HOUR; }
+function reviewWeight(w) {
+  var s = wstat(w.el), wrong = 1 - s[1] / s[0];
+  return (isDue(w) ? 5 : 0.5) * (1 + 3 * wrong);
+}
+/* Gewichtete Auswahl ohne Wiederholung: fällige und oft falsche Wörter zuerst */
+function pickReview(words, n) {
+  return words.map(function (w) { return { w: w, k: Math.pow(Math.random(), 1 / reviewWeight(w)) }; })
+    .sort(function (a, b) { return b.k - a.k; }).slice(0, n).map(function (x) { return x.w; });
+}
 function addG(id, ok) { var s = gstat(id).slice(); s[0]++; if (ok) s[1]++; P.gs[id] = s; }
 function dotClass(s) { if (!s || !s[0]) return ""; var r = s[1] / s[0]; return r >= 0.8 ? "g" : (r >= 0.5 ? "y" : "r"); }
 function wText(s) { return s && s[0] ? s[0] + "× geübt · " + s[1] + "× richtig" : "noch nicht geübt"; }
@@ -2388,11 +2912,20 @@ var DICT = [], TOPICS = [], TOPIC_MAP = {};
 (function buildDict() {
   var seen = {};
   function add(el, de, t, lesson, w) {
-    if (seen[el]) return;
-    seen[el] = 1;
+    var old = seen[el];
+    if (old) {
+      if (old.de === de) return;
+      if (old.t === t) {   // gleiche Bedeutung, anders formuliert (ich will / wollen): zusammenführen
+        old.de = normLoose(de).indexOf(old.sDe) >= 0 ? de : old.de + " · " + de;
+        old.sDe += " " + normLoose(de);
+        return;
+      }
+      // anderes Thema, andere Bedeutung (η ουρά: Schwanz / Warteschlange): eigener Eintrag
+    }
     var sEl = normLoose(el);
     var e = { el: el, de: de, t: t, lesson: lesson || "", w: w || null, sEl: sEl, sDe: normLoose(de), lat: greekToLatin(sEl) };
     DICT.push(e);
+    if (!old) seen[el] = e;
     TOPIC_MAP[t].entries.push(e);
   }
   VOCAB.forEach(function (c) {
@@ -2400,6 +2933,7 @@ var DICT = [], TOPICS = [], TOPIC_MAP = {};
     TOPICS.push(t); TOPIC_MAP[c.id] = t;
   });
   DICT_TOPICS.forEach(function (d) {
+    if (TOPIC_MAP[d.id]) { TOPIC_MAP[d.id].note = d.note || ""; return; }
     var t = { id: d.id, name: d.name, emoji: d.emoji, note: d.note || "", entries: [] };
     TOPICS.push(t); TOPIC_MAP[d.id] = t;
   });
@@ -2417,7 +2951,7 @@ var DICT = [], TOPICS = [], TOPIC_MAP = {};
   });
 })();
 var EL_TO_DE = {};
-DICT.forEach(function (e) { EL_TO_DE[e.el] = e.de; });
+DICT.forEach(function (e) { if (!EL_TO_DE[e.el]) EL_TO_DE[e.el] = e.de; });
 
 function searchDict(q) {
   var qs = normLoose(q);
@@ -2552,7 +3086,7 @@ function currentVoice() {
   return chosenVoice;
 }
 var speakTimer = null, speakWatch = null, curUtter = null, voiceBroken = false;
-function speak(text, plain) {
+function speak(text, plain, rate) {
   if (!synth || !text) return;
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   clearTimeout(speakTimer); clearTimeout(speakWatch);
@@ -2564,21 +3098,21 @@ function speak(text, plain) {
     u.lang = "el-GR";
     var v = (plain || voiceBroken) ? null : currentVoice();
     if (v) u.voice = v;
-    u.rate = P.rate;
+    u.rate = rate || P.rate;
     var started = false;
     u.onstart = function () { started = true; clearTimeout(speakWatch); };
     u.onerror = function (e) {
       var err = e && e.error;
       if (started || err === "interrupted" || err === "canceled") return;
       clearTimeout(speakWatch);
-      if (v) { voiceBroken = true; speak(text, true); }
+      if (v) { voiceBroken = true; speak(text, true, rate); }
       else toast("🔊 Sprachausgabe-Fehler: " + (err || "?"));
     };
     curUtter = u;   // Referenz halten, sonst kann das Objekt vorzeitig verworfen werden
     synth.speak(u);
     speakWatch = setTimeout(function () {
       if (started || synth.speaking) return;
-      if (v) { voiceBroken = true; synth.cancel(); speak(text, true); }
+      if (v) { voiceBroken = true; synth.cancel(); speak(text, true, rate); }
       else toast("🔊 Keine Sprachausgabe. Ist der Stummmodus an? Dann bleibt die Computerstimme still (🎙️-Aufnahmen gehen trotzdem). Sonst Lautstärke prüfen oder unter ⚙︎ eine andere Stimme wählen. (Stimmen: " + (synth.getVoices() || []).length + ", griechisch: " + greekVoices.length + ")");
     }, 1500);
   }
@@ -2662,6 +3196,7 @@ function render() {
   else if (v === "sheets") h = viewAllSheets();
   else if (v === "stats") h = viewStats();
   else if (v === "settings") h = viewSettings();
+  else if (v === "play") h = viewPlay();
   app.innerHTML = h;
   if (v === "exercise" && !ex.answered) {
     var f = document.querySelector(".gap") || document.getElementById("answer");
@@ -2761,7 +3296,9 @@ function toast(msg) {
 }
 function keepKeyboard() { var k = document.getElementById("kbproxy"); if (k) { try { k.focus({ preventScroll: true }); } catch (e) { k.focus(); } } }
 function dropKeyboard() { var a = document.activeElement; if (a && a.blur && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) a.blur(); }
-function needsKeyboard(it) { return it && it.mode !== "mc"; }
+function isChoice(it) { return it.mode === "mc" || it.mode === "hear"; }
+function needsKeyboard(it) { return it && !isChoice(it); }
+function playWord(el) { if (hasReal(el)) playReal(el); else { stopReal(); speak(el); } }
 function dot(s) { return '<span class="dot ' + dotClass(s) + '" aria-hidden="true"></span>'; }
 
 /* ---------- Startseite ---------- */
@@ -2770,19 +3307,20 @@ function viewHome() {
     '<div class="icons"><button class="icon" data-act="stats" aria-label="Statistik">📊</button><button class="icon" data-act="settings" aria-label="Einstellungen">⚙︎</button></div></header>';
   h += '<p class="hello"><b lang="el">Γεια σου!</b> Was lernen wir heute?</p>';
   h += '<div class="tabs" role="tablist">' +
-    ['vocab:Vokabeln', 'grammar:Grammatik', 'dict:Wörterbuch'].map(function (x) {
+    ['vocab:Vokabeln', 'play:Spielen', 'grammar:Grammatik', 'dict:Wörterbuch'].map(function (x) {
       var p = x.split(":");
       return '<button role="tab" data-act="tab" data-tab="' + p[0] + '" aria-selected="' + (state.tab === p[0]) + '">' + p[1] + "</button>";
     }).join("") + "</div>";
   if (state.tab === "vocab") h += homeVocab();
+  else if (state.tab === "play") h += homePlay();
   else if (state.tab === "grammar") h += homeGrammar();
   else h += homeDict();
   return h;
 }
 function homeVocab() {
-  var learned = learnedWords().length;
+  var known = practicedWords(), due = known.filter(isDue).length;
   var h = '<div class="actions">' +
-    '<button class="action hl" data-act="mix"><span class="ai" aria-hidden="true">🎲</span><strong>Gemischt üben</strong><span>' + (learned ? MIX_SIZE + " zufällige aus " + learned + " gelernten Wörtern" : "Sobald du Wörter gelernt hast") + "</span></button>" +
+    '<button class="action hl" data-act="mix"><span class="ai" aria-hidden="true">🎲</span><strong>Gemischt üben</strong><span>' + (known.length ? (due ? due + (due === 1 ? " Wort ist" : " Wörter sind") + " heute dran" : "Heute ist nichts fällig, üben geht trotzdem") : "Sobald du Wörter gelernt hast") + "</span></button>" +
     '<button class="action" data-act="stats"><span class="ai" aria-hidden="true">📊</span><strong>Statistik</strong><span>Fortschritt und schwierige Wörter</span></button></div>';
   VOCAB.forEach(function (c) {
     var n = 0; c.levels.forEach(function (l) { n += l.words.length; });
@@ -2862,7 +3400,7 @@ function viewLevel() {
 function targetText(w, dir) { return dir === "gd" ? w.de : w.el; }
 function makeItem(w, mode, dir) {
   var it = { w: w, mode: mode, dir: dir };
-  if (mode === "mc") {
+  if (isChoice(it)) {
     var c = findCluster(w.c), pool = [];
     c.levels.forEach(function (lv) { lv.words.forEach(function (x) { if (x !== w) pool.push(x); }); });
     var correct = targetText(w, dir), seen = {}, d = [];
@@ -2881,22 +3419,24 @@ function startLevel(cid, lid, sidx) {
   state.view = "exercise";
   nextQuestion();
 }
-function startMix() {
-  var learned = learnedWords();
+function startMix(only) {
+  var learned = practicedWords();
   if (!learned.length) { alert("Noch keine gelernten Wörter – starte zuerst mit einer Lektion."); return; }
-  var words = shuffle(learned).slice(0, MIX_SIZE);
-  ex = { kind: "mix", total: words.length, solved: 0, firstWrong: {} };
-  ex.queue = words.map(function (w) { var st = pick(STEPS); return makeItem(w, st.mode, st.dir); });
+  var words = pickReview(learned, MIX_SIZE);
+  var steps = STEPS.filter(function (s) { return !only || s.id === only; });
+  ex = { kind: "mix", only: only || "", total: words.length, solved: 0, firstWrong: {} };
+  ex.queue = words.map(function (w) { var st = pick(steps); return makeItem(w, st.mode, st.dir); });
   state.view = "exercise";
   nextQuestion();
 }
 function nextQuestion() {
   if (!ex.queue.length) { finishExercise(); return; }
   ex.cur = ex.queue.shift();
-  ex.answered = false; ex.lastOk = false; ex.chosen = null; ex.typed = ""; ex.gapVals = null; ex.accent = false;
+  ex.answered = false; ex.lastOk = false; ex.chosen = null; ex.typed = ""; ex.gapVals = null; ex.accent = false; ex.peek = false;
   render();
   window.scrollTo(0, 0);
-  if (ex.cur.mode === "mc") dropKeyboard();
+  if (isChoice(ex.cur)) dropKeyboard();
+  if (ex.cur.mode === "hear") playWord(ex.cur.w.el);
   if (ex.cur.mode === "mc" && ex.cur.dir === "gd") speak(ex.cur.w.el);
 }
 function registerAnswer(ok) {
@@ -2908,7 +3448,8 @@ function registerAnswer(ok) {
   else { ex.firstWrong[w.el] = 1; ex.queue.push(makeItem(w, it.mode, it.dir)); }
   if (ok && needsKeyboard(ex.queue[0])) keepKeyboard();
   render();
-  if (!(it.mode === "mc" && it.dir === "gd")) speak(w.el);
+  if (it.mode === "hear") { if (!ok) playWord(w.el); }
+  else if (!(it.mode === "mc" && it.dir === "gd")) speak(w.el);
   if (ok) {
     var token = ex;
     showCheck("", 900);
@@ -2962,15 +3503,16 @@ function revealWord(segs) {
 var ACCENT_TIP = '<p class="accent-tip">Akzent: Taste <b>΄</b> (neben L) vor dem Vokal tippen – oder den Vokal lange drücken.</p>';
 
 function viewExercise() {
-  var it = ex.cur, w = it.w, gd = it.dir === "gd", spell = it.mode !== "mc";
+  var it = ex.cur, w = it.w, gd = it.dir === "gd", spell = !isChoice(it), hear = it.mode === "hear", hidden = hear && !ex.answered && !ex.peek;
   var h = '<div class="ex-top"><button class="icon" data-act="quit" aria-label="Übung beenden">✕</button>' +
     '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + ex.total + '" aria-valuenow="' + ex.solved + '"><i style="width:' + Math.round(ex.solved / ex.total * 100) + '%"></i></div></div>';
-  var ask = gd ? "Was heißt das auf Deutsch?" : (spell ? (it.mode === "write" ? "Schreib das auf Griechisch:" : "Ergänze das griechische Wort:") : "Was heißt das auf Griechisch?");
-  h += '<div class="prompt"><p class="ask">' + ask + '</p><p class="word"' + (gd ? ' lang="el"' : "") + ">" + esc(gd ? w.el : w.de) + "</p>" +
-    (w.hint ? '<p class="hint">' + esc(w.hint) + "</p>" : "") +
-    (gd || spell ? '<div class="saybox">' + sayBtn(w.el, "Griechisch anhören") + realBtn(w.el) + "</div>" : "") + "</div>";
+  var ask = hear ? "Was hörst du?" : gd ? "Was heißt das auf Deutsch?" : (spell ? (it.mode === "write" ? "Schreib das auf Griechisch:" : "Ergänze das griechische Wort:") : "Was heißt das auf Griechisch?");
+  h += '<div class="prompt"><p class="ask">' + ask + '</p><p class="word"' + (gd ? ' lang="el"' : "") + ">" + (hidden ? "🎧" : esc(gd ? w.el : w.de)) + "</p>" +
+    (w.hint && !hidden ? '<p class="hint">' + esc(w.hint) + "</p>" : "") +
+    (gd || spell ? '<div class="saybox">' + sayBtn(w.el, "Griechisch anhören") + realBtn(w.el) + "</div>" : "") +
+    (hidden ? '<button class="linkbtn" data-act="peek">Ich kann gerade nichts hören</button>' : "") + "</div>";
 
-  if (it.mode === "mc") {
+  if (isChoice(it)) {
     h += '<div class="opts">';
     it.options.forEach(function (o, i) {
       var cls = "opt";
@@ -3007,9 +3549,9 @@ function viewExercise() {
 function viewResult() {
   var r = ex.result, h;
   if (ex.kind === "mix") {
-    h = header("Gemischt üben", "home");
+    h = header(ex.only ? "Hör-Training" : "Gemischt üben", "home");
     h += '<div class="result"><div class="face' + (r.pass ? " wiggle" : "") + '" aria-hidden="true">' + (r.pass ? "🐢🎉" : "🐢") + '</div><div class="big">' + r.pct + " %</div><p>" + r.right + " von " + ex.total + " beim ersten Versuch richtig.</p>" +
-      '<div class="stack"><button class="primary" data-act="mix">Neue Runde</button><button class="secondary" data-act="home">Zur Übersicht</button></div></div>';
+      '<div class="stack"><button class="primary" data-act="' + (ex.only ? "p-hear" : "mix") + '">Neue Runde</button><button class="secondary" data-act="home">Zur Übersicht</button></div></div>';
     return h;
   }
   var c = findCluster(ex.c), l = findLevel(c, ex.l), nextIdx = ex.s + 1, hasNext = nextIdx < STEPS.length;
@@ -3279,12 +3821,372 @@ function showCheck(note, dur) {
 }
 
 /* =========================================================
+   Spielen: Rollenspiel, Preise hören, Satzbaukasten, Rennen
+   ========================================================= */
+var gm = null, raceTimer = null;
+var RACE_SECS = 60, RACE_GOAL = 20, PRICE_ROUND = 10, SENT_ROUND = 8;
+function bestOf(k) { return P.best[k]; }
+function setBest(k, v) { if (P.best[k] === undefined || v > P.best[k]) { P.best[k] = v; saveProgress(); return true; } return false; }
+function stars(n) { return "⭐".repeat(n) + '<span class="off">' + "⭐".repeat(3 - n) + "</span>"; }
+
+/* Zahlen in Worten (sächlich, wie bei ευρώ und λεπτά) */
+var N1 = ["", "ένα", "δύο", "τρία", "τέσσερα", "πέντε", "έξι", "επτά", "οκτώ", "εννέα", "δέκα", "έντεκα", "δώδεκα", "δεκατρία", "δεκατέσσερα", "δεκαπέντε", "δεκαέξι", "δεκαεπτά", "δεκαοκτώ", "δεκαεννέα"];
+var N10 = ["", "", "είκοσι", "τριάντα", "σαράντα", "πενήντα", "εξήντα", "εβδομήντα", "ογδόντα", "ενενήντα"];
+var N100 = ["", "εκατόν", "διακόσια", "τριακόσια", "τετρακόσια", "πεντακόσια", "εξακόσια", "επτακόσια", "οκτακόσια", "εννιακόσια"];
+function numWords(n) {
+  if (n === 100) return "εκατό";
+  var out = [];
+  if (n >= 100) { out.push(N100[Math.floor(n / 100)]); n = n % 100; }
+  if (n >= 20) { out.push(N10[Math.floor(n / 10)]); n = n % 10; }
+  if (n) out.push(N1[n]);
+  return out.join(" ");
+}
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function priceWords(c) { return numWords(Math.floor(c / 100)) + " ευρώ" + (c % 100 ? " και " + numWords(c % 100) + " λεπτά" : ""); }
+function priceDigits(c) { return Math.floor(c / 100) + (c % 100 ? "," + String(c % 100).padStart(2, "0") : ""); }
+
+/* ---------- Auswahl ---------- */
+function playCard(act, attrs, emoji, title, sub, best) {
+  return '<button class="lesson" data-act="' + act + '"' + (attrs || "") + '><span class="emoji" aria-hidden="true">' + emoji + '</span><span class="txt"><strong>' + esc(title) + "</strong><span>" + esc(sub) + "</span></span>" + (best ? '<span class="best">' + best + "</span>" : "") + "</button>";
+}
+function homePlay() {
+  var h = '<h3 class="grp-h">Rollenspiele</h3>';
+  SCENES.forEach(function (s) {
+    var b = bestOf("scene." + s.id);
+    h += playCard("p-scene", ' data-id="' + s.id + '"', s.emoji, s.name, s.desc, b ? '<span class="stars" aria-label="' + b + ' von 3 Sternen">' + stars(b) + "</span>" : "");
+  });
+  h += '<h3 class="grp-h">Hören</h3>';
+  h += playCard("p-hear", "", "🎧", "Hör-Training", "Geübte Wörter nur nach Gehör erkennen", "");
+  [["1", "Preise hören: leicht", "Ganze Euro bis 20"], ["2", "Preise hören: mittel", "Ganze Euro bis 100"], ["3", "Preise hören: schwer", "Bis 300 Euro, mit Cent"]].forEach(function (x) {
+    var b = bestOf("price." + x[0]);
+    h += playCard("p-price", ' data-id="' + x[0] + '"', "💶", x[1], x[2], b !== undefined ? b + "/" + PRICE_ROUND : "");
+  });
+  h += '<h3 class="grp-h">Sätze & Tempo</h3>';
+  var bs = bestOf("sent"), br = bestOf("race");
+  h += playCard("p-sent", "", "🧩", "Satzbaukasten", "Wörter in die richtige Reihenfolge tippen", bs !== undefined ? bs + "/" + SENT_ROUND : "");
+  h += playCard("p-race", "", "🐢", "Schildkröten-Rennen", RACE_SECS + " Sekunden bis zum Meer", br !== undefined ? br + "/" + RACE_GOAL : "");
+  return h;
+}
+function playTop(done, total) {
+  return '<div class="ex-top"><button class="icon" data-act="p-quit" aria-label="Beenden">✕</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '"><i style="width:' + Math.round(done / total * 100) + '%"></i></div></div>';
+}
+function hearBox(peek, text) {
+  return '<div class="saybox"><button class="say" data-act="p-again" aria-label="Nochmal hören">🔊</button><button class="say" data-act="p-slow" aria-label="Langsam hören">🐌</button></div>' +
+    (peek ? '<p class="hint" lang="el">' + esc(text) + "</p>" : '<button class="linkbtn" data-act="p-peek">Ich kann gerade nichts hören</button>');
+}
+function endPlay(kind, face, big, text, again) {
+  gm = { type: "end", kind: kind, face: face, big: big, text: text, again: again };
+  go("play");
+}
+function viewPlayEnd() {
+  return header(gm.kind, "home") + '<div class="result"><div class="face wiggle" aria-hidden="true">' + gm.face + '</div><div class="big">' + gm.big + "</div><p>" + gm.text + '</p><div class="stack"><button class="primary" ' + gm.again + '>Nochmal</button><button class="secondary" data-act="home">Zur Übersicht</button></div></div>';
+}
+function viewPlay() {
+  if (!gm) return viewHome();
+  return { end: viewPlayEnd, scene: viewScene, price: viewPrice, sent: viewSent, race: viewRace }[gm.type]();
+}
+
+/* ---------- Wörter-Kacheln (Satzbaukasten und Rollenspiel) ---------- */
+function toTokens(s) { return s.replace(/[.,!;?]/g, "").trim().split(/\s+/).map(function (w, i) { return i === 0 ? lowerFirst(w) : w; }); }
+function lowerFirst(w) { return w.charAt(0).toLowerCase() + w.slice(1); }
+function makeTiles(el, alt, extra) {
+  var tok = toTokens(el);
+  var tiles = shuffle(tok.concat(extra || []));
+  return { tiles: tiles, picked: [], ok: [el].concat(alt || []).map(function (s) { return toTokens(s).join(" "); }), sol: el };
+}
+function tilesAnswer(b) { return b.picked.map(function (i) { return b.tiles[i]; }).join(" "); }
+function tilesOk(b) { return b.ok.indexOf(tilesAnswer(b)) >= 0; }
+function tilesSameWords(b) {
+  function key(s) { return s.split(" ").sort().join(" "); }
+  return key(tilesAnswer(b)) === key(b.ok[0]);
+}
+function tilesHtml(b, locked, cls) {
+  var dis = locked ? " disabled" : "";
+  return '<div class="slots ' + (cls || "") + '" lang="el" aria-label="Dein Satz">' + (b.picked.length ? b.picked.map(function (i, pos) {
+    return '<button class="tile" data-act="p-back" data-i="' + pos + '"' + dis + ">" + esc(b.tiles[i]) + "</button>";
+  }).join("") : '<span class="ph" lang="de">Tippe die Wörter an</span>') + "</div>" +
+    '<div class="bank" lang="el">' + b.tiles.map(function (t, i) {
+      var used = b.picked.indexOf(i) >= 0;
+      return '<button class="tile' + (used ? " used" : "") + '" data-act="p-tile" data-i="' + i + '"' + (used || locked ? " disabled" : "") + ">" + esc(t) + "</button>";
+    }).join("") + "</div>";
+}
+
+/* ---------- Rollenspiel ---------- */
+function startScene(id) {
+  var s = SCENES.filter(function (x) { return x.id === id; })[0];
+  gm = { type: "scene", s: s, i: -1, mistakes: 0, log: [] };
+  go("play");
+  sceneNext();
+}
+function sceneNext() {
+  gm.i++;
+  if (gm.i >= gm.s.steps.length) {
+    var n = gm.mistakes === 0 ? 3 : (gm.mistakes <= 2 ? 2 : 1);
+    setBest("scene." + gm.s.id, n);
+    endPlay(gm.s.name, gm.s.emoji, '<span class="stars">' + stars(n) + "</span>", esc(gm.s.end) + "<br>" + (gm.mistakes ? gm.mistakes + (gm.mistakes === 1 ? " Fehlversuch" : " Fehlversuche") : "Ohne einen Fehler. Μπράβο!"), 'data-act="p-scene" data-id="' + gm.s.id + '"');
+    return;
+  }
+  var st = gm.s.steps[gm.i];
+  gm.why = ""; gm.tried = {}; gm.peek = false; gm.trans = false; gm.locked = false; gm.tiles = null; gm.opts = null;
+  gm.npc = st.npc; gm.npcDe = st.de; gm.hide = !!st.price;
+  if (st.price) {
+    var n0 = rnd(st.price[0], st.price[1]);
+    gm.npc = st.npc.replace("{p}", numWords(n0)); gm.npcDe = st.de.replace("{n}", n0);
+    var others = [];
+    // naheliegende Verwechslungen: Zehner oder Einer falsch
+    shuffle([n0 + 10, n0 - 10, n0 + 1, n0 - 1, n0 + 2, n0 + 20]).forEach(function (x) { if (x > 0 && others.length < 3) others.push(x); });
+    gm.opts = shuffle([n0].concat(others)).map(function (x) { return { t: x + " €", ok: x === n0, why: x === n0 ? "" : "Hör nochmal genau hin." }; });
+  } else if (st.build) gm.tiles = makeTiles(st.build, st.alt, st.x);
+  else gm.opts = shuffle(st.o.map(function (o, i) { return { t: o[0], ok: i === 0, why: o[1] || "" }; }));
+  render();
+  scrollScene();
+  speak(gm.npc);
+}
+function scrollScene() { window.scrollTo(0, gm.i > 0 ? document.body.scrollHeight : 0); }
+function sceneOk(text, greek) {
+  gm.locked = true;
+  gm.log.push({ npc: gm.npc, me: text, el: greek });
+  var token = gm, at = gm.i;
+  if (greek) speak(text);
+  render();
+  // warten, bis die eigene Antwort ausgesprochen ist
+  setTimeout(function () { if (gm === token && gm.i === at && state.view === "play") sceneNext(); }, greek ? Math.max(1600, text.length * 95 / P.rate) : 1100);
+}
+function bubble(side, who, text, el, extra) {
+  return '<div class="bub ' + side + '"><span class="who" aria-hidden="true">' + who + '</span><div class="btxt"><span' + (el ? ' lang="el"' : "") + ">" + esc(text) + "</span>" + (extra || "") + "</div></div>";
+}
+function viewScene() {
+  var st = gm.s.steps[Math.max(0, gm.i)], h = playTop(Math.max(0, gm.i), gm.s.steps.length);
+  if (gm.i < 0) return h;
+  h += '<div class="chat">';
+  gm.log.forEach(function (l) { h += bubble("npc", gm.s.who, l.npc, true) + bubble("me", "🐢", l.me, l.el); });
+  if (gm.locked) return h + "</div>";
+  var hidden = gm.hide && !gm.peek;
+  var extra = '<span class="bact"><button class="say" data-act="p-again" aria-label="Nochmal hören">🔊</button><button class="say" data-act="p-slow" aria-label="Langsam hören">🐌</button>' +
+    (hidden ? '<button class="linkbtn" data-act="p-peek">Text zeigen</button>' : (gm.hide ? "" : '<button class="linkbtn" data-act="p-trans">' + (gm.trans ? "Übersetzung ausblenden" : "Übersetzung") + "</button>")) + "</span>" +
+    (gm.trans ? '<span class="tr">' + esc(gm.npcDe) + "</span>" : "");
+  h += bubble("npc", gm.s.who, hidden ? "🎧 Hör genau hin …" : gm.npc, !hidden, extra) + "</div>";
+  h += '<p class="task"><b>Du:</b> ' + esc(st.task) + "</p>";
+  if (gm.tiles) h += tilesHtml(gm.tiles, false) + '<button class="primary" data-act="p-check"' + (gm.tiles.picked.length ? "" : " disabled") + ">Sagen</button>";
+  else {
+    h += '<div class="opts">';
+    gm.opts.forEach(function (o, i) {
+      h += '<button class="opt' + (gm.tried[i] ? " wrong" : "") + '" data-act="p-opt" data-i="' + i + '"' + (st.und || st.price ? "" : ' lang="el"') + (gm.tried[i] ? " disabled" : "") + ">" + esc(o.t) + "</button>";
+    });
+    h += "</div>";
+  }
+  if (gm.why) h += '<div class="explain" role="status"><strong>Nicht ganz. </strong>' + esc(gm.why) + "</div>";
+  if (gm.tiles && gm.fails >= 2) h += '<p class="note">Lösung: <b lang="el">' + esc(gm.tiles.sol) + "</b></p>";
+  return h;
+}
+
+/* ---------- Preise hören ---------- */
+function startPrice(lv) {
+  gm = { type: "price", lv: lv, i: 0, score: 0, items: [] };
+  var seen = {};
+  while (gm.items.length < PRICE_ROUND) {
+    var c = lv === "1" ? rnd(1, 20) * 100 : (lv === "2" ? rnd(11, 100) * 100 : rnd(2, 300) * 100 + pick([0, 20, 30, 50, 60, 80, 90]));
+    if (!seen[c]) { seen[c] = 1; gm.items.push(c); }
+  }
+  gm.typed = ""; gm.answered = false; gm.peek = false;
+  go("play");
+  speak(priceWords(gm.items[0]));
+}
+function viewPrice() {
+  var c = gm.items[gm.i], h = playTop(gm.i, PRICE_ROUND);
+  h += '<div class="prompt"><p class="ask">Wie viel kostet es?</p><p class="word price' + (gm.answered ? (gm.ok ? " good" : " bad") : "") + '" aria-live="polite">' + (gm.typed || "–") + " €</p>" + hearBox(gm.peek || gm.answered, priceWords(c)) + "</div>";
+  if (gm.answered && !gm.ok) return h + '<div class="fb"><div class="msg"><strong>Nicht ganz.</strong><span>Richtig ist: </span><b>' + priceDigits(c) + ' €</b></div></div><button class="primary" data-act="p-next">Weiter</button>';
+  h += '<div class="pad">' + ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"].map(function (k) {
+    return '<button data-act="p-key" data-k="' + k + '"' + (k === "⌫" ? ' aria-label="Löschen"' : "") + (gm.answered ? " disabled" : "") + ">" + k + "</button>";
+  }).join("") + '</div><button class="primary" data-act="p-check"' + (gm.typed && !gm.answered ? "" : " disabled") + ">Prüfen</button>";
+  return h;
+}
+function priceKey(k) {
+  if (gm.answered) return;
+  if (k === "⌫") gm.typed = gm.typed.slice(0, -1);
+  else if (k === ",") { if (gm.typed && gm.typed.indexOf(",") < 0) gm.typed += ","; }
+  else if (/,\d\d$/.test(gm.typed) || (gm.typed.indexOf(",") < 0 && gm.typed.length >= 3)) return;
+  else gm.typed = (gm.typed === "0" ? "" : gm.typed) + k;
+  render();
+}
+function checkPrice() {
+  if (gm.answered || !gm.typed) return;
+  var p = gm.typed.split(","), given = parseInt(p[0], 10) * 100 + (p[1] ? parseInt((p[1] + "0").slice(0, 2), 10) : 0);
+  gm.answered = true; gm.ok = given === gm.items[gm.i];
+  if (gm.ok) { gm.score++; advanceSoon(priceNext); } else speak(priceWords(gm.items[gm.i]));
+  render();
+}
+function priceNext() {
+  gm.i++;
+  if (gm.i >= PRICE_ROUND) {
+    setBest("price." + gm.lv, gm.score);
+    endPlay("Preise hören", gm.score >= 8 ? "🐢🎉" : "💶", gm.score + " / " + PRICE_ROUND, gm.score >= 8 ? "Dich haut am Markt niemand übers Ohr." : "Tipp: Mit 🐌 hörst du den Preis langsam.", 'data-act="p-price" data-id="' + gm.lv + '"');
+    return;
+  }
+  gm.typed = ""; gm.answered = false; gm.peek = false;
+  render(); window.scrollTo(0, 0);
+  speak(priceWords(gm.items[gm.i]));
+}
+function advanceSoon(fn) {
+  var token = gm, at = gm.i;
+  showCheck("", 900);
+  setTimeout(function () { if (gm === token && gm.i === at && state.view === "play") fn(); }, 900);
+}
+
+/* ---------- Satzbaukasten ---------- */
+function startSent() {
+  gm = { type: "sent", i: 0, solved: 0, wrong: {}, queue: shuffle(SENTENCES).slice(0, SENT_ROUND) };
+  sentLoad(); go("play");
+}
+function sentLoad() { gm.cur = gm.queue.shift(); gm.tiles = makeTiles(gm.cur.el, gm.cur.alt, gm.cur.x); gm.answered = false; }
+function viewSent() {
+  var h = playTop(gm.solved, SENT_ROUND);
+  h += '<div class="prompt"><p class="ask">Bau den Satz auf Griechisch:</p><p class="word" style="font-size:1.4rem">' + esc(gm.cur.de) + '</p><p class="hint">Ein Wort bleibt übrig.</p></div>';
+  h += tilesHtml(gm.tiles, gm.answered, gm.answered ? (gm.ok ? "good" : "bad") : "");
+  if (gm.answered && !gm.ok) h += '<div class="fb"><div class="msg"><strong>Nicht ganz.</strong>' + (tilesSameWords(gm.tiles) ? "<span>Die Wörter stimmen, nur die Reihenfolge nicht.</span><br>" : "") + '<span>Richtig ist: </span><b lang="el">' + esc(gm.cur.el) + "</b><br><span>Kommt am Ende nochmal.</span></div>" + sayBtn(gm.cur.el) + '</div><button class="primary" data-act="p-next">Weiter</button>';
+  else h += '<button class="primary" data-act="p-check"' + (gm.tiles.picked.length && !gm.answered ? "" : " disabled") + ">Prüfen</button>";
+  return h;
+}
+function checkSent() {
+  if (gm.answered || !gm.tiles.picked.length) return;
+  gm.answered = true; gm.ok = tilesOk(gm.tiles);
+  speak(gm.cur.el);
+  if (gm.ok) gm.solved++;
+  else { gm.wrong[gm.cur.el] = 1; gm.queue.push(gm.cur); }
+  render();
+  if (gm.ok) {
+    var token = gm, at = gm.i;
+    showCheck(gm.cur.el, 1700);
+    setTimeout(function () { if (gm === token && gm.i === at && state.view === "play") sentNext(); }, 1700);
+  }
+}
+function sentNext() {
+  gm.i++;
+  if (!gm.queue.length) {
+    var n = SENT_ROUND - Object.keys(gm.wrong).length;
+    setBest("sent", n);
+    endPlay("Satzbaukasten", n >= 6 ? "🐢🎉" : "🧩", n + " / " + SENT_ROUND, "Sätze beim ersten Versuch richtig.", 'data-act="p-sent"');
+    return;
+  }
+  sentLoad(); render(); window.scrollTo(0, 0);
+}
+
+/* ---------- Schildkröten-Rennen ---------- */
+function startRace() {
+  var pool = practicedWords(), seen = {};
+  pool.forEach(function (w) { seen[w.el] = 1; });
+  // wer gerade erst anfängt, bekommt die ersten Lektionen dazu
+  for (var i = 0; i < ALL_WORDS.length && pool.length < 24; i++) if (!seen[ALL_WORDS[i].el]) pool.push(ALL_WORDS[i]);
+  gm = { type: "race", i: 0, score: 0, pool: pool, bag: [], end: Date.now() + RACE_SECS * 1000 };
+  raceLoad(); go("play");
+  var token = gm;
+  clearInterval(raceTimer);
+  raceTimer = setInterval(function () {
+    if (gm !== token || state.view !== "play") { clearInterval(raceTimer); return; }
+    var left = raceLeft(), t = document.getElementById("racet");
+    if (t) t.textContent = left + " s";
+    if (left <= 0) raceEnd();
+  }, 200);
+}
+function raceLeft() { return Math.max(0, Math.ceil((gm.end - Date.now()) / 1000)); }
+function raceLoad() {
+  if (!gm.bag.length) gm.bag = shuffle(gm.pool);
+  gm.it = makeItem(gm.bag.pop(), "mc", pick(["gd", "dg"]));
+  gm.it.options = shuffle([gm.it.correct].concat(gm.it.options.filter(function (o) { return o !== gm.it.correct; }).slice(0, 2)));
+  gm.answered = false; gm.chosen = null;
+}
+function viewRace() {
+  var it = gm.it, gd = it.dir === "gd";
+  var h = '<div class="ex-top"><button class="icon" data-act="p-quit" aria-label="Beenden">✕</button><b class="score">' + gm.score + " / " + RACE_GOAL + '</b><b id="racet" class="score">' + raceLeft() + " s</b></div>";
+  h += '<div class="track" aria-hidden="true"><span class="turtle" style="left:' + (gm.score / RACE_GOAL * 84) + '%"><i>🐢</i></span><span class="sea">🌊</span></div>';
+  h += '<div class="prompt"><p class="word"' + (gd ? ' lang="el"' : "") + ">" + esc(gd ? it.w.el : it.w.de) + '</p></div><div class="opts">';
+  it.options.forEach(function (o, i) {
+    var cls = "opt";
+    if (gm.answered) { if (o === it.correct) cls += " right"; else if (i === gm.chosen) cls += " wrong"; }
+    h += '<button class="' + cls + '" data-act="p-opt" data-i="' + i + '"' + (gd ? "" : ' lang="el"') + (gm.answered ? " disabled" : "") + ">" + esc(o) + "</button>";
+  });
+  return h + "</div>";
+}
+function raceAnswer(i) {
+  if (gm.answered) return;
+  var ok = gm.it.options[i] === gm.it.correct;
+  gm.answered = true; gm.chosen = i;
+  addW(gm.it.w.el, ok); saveProgress();
+  if (ok) gm.score++;
+  render();
+  var token = gm;
+  setTimeout(function () {
+    if (gm !== token || state.view !== "play") return;
+    if (gm.score >= RACE_GOAL) { raceEnd(); return; }
+    gm.i++; raceLoad(); render();
+  }, ok ? 220 : 1100);
+}
+function raceEnd() {
+  clearInterval(raceTimer);
+  var n = gm.score, left = raceLeft(), rec = setBest("race", n), won = n >= RACE_GOAL;
+  endPlay("Schildkröten-Rennen", won ? "🐢🌊" : "🐢", n + " / " + RACE_GOAL, won ? "Im Meer angekommen, mit " + left + " Sekunden Vorsprung!" : (rec && n ? "Neuer Rekord! " : "") + "Noch " + (RACE_GOAL - n) + " Schritte bis zum Meer.", 'data-act="p-race"');
+}
+
+/* ---------- Aktionen ---------- */
+function playAct(a, t) {
+  var i = parseInt(t.getAttribute("data-i"), 10), id = t.getAttribute("data-id");
+  if (a === "p-hear") { startMix("hear"); return; }
+  if (a === "p-scene") { startScene(id); return; }
+  if (a === "p-price") { startPrice(id); return; }
+  if (a === "p-sent") { startSent(); return; }
+  if (a === "p-race") { startRace(); return; }
+  if (!gm) return;
+  var heard = gm.type === "scene" ? gm.npc : (gm.type === "price" ? priceWords(gm.items[gm.i]) : "");
+  if (a === "p-quit") { clearInterval(raceTimer); gm = null; if (synth) synth.cancel(); go("home"); }
+  else if (a === "p-again") speak(heard);
+  else if (a === "p-slow") speak(heard, false, 0.5);
+  else if (a === "p-peek") { gm.peek = true; render(); }
+  else if (a === "p-trans") { gm.trans = !gm.trans; render(); }
+  else if (a === "p-key") priceKey(t.getAttribute("data-k"));
+  else if (a === "p-tile") { if (gm.tiles.picked.indexOf(i) < 0) gm.tiles.picked.push(i); render(); }
+  else if (a === "p-back") { gm.tiles.picked.splice(i, 1); render(); }
+  else if (a === "p-next") { if (gm.type === "price") priceNext(); else sentNext(); }
+  else if (a === "p-check") {
+    if (gm.type === "price") checkPrice();
+    else if (gm.type === "sent") checkSent();
+    else sceneCheckTiles();
+  } else if (a === "p-opt") {
+    if (gm.type === "race") raceAnswer(i);
+    else if (!gm.locked) {
+      var o = gm.opts[i], st = gm.s.steps[gm.i];
+      if (o.ok) sceneOk(o.t, !st.und && !st.price);
+      else { gm.mistakes++; gm.tried[i] = 1; gm.why = o.why; render(); if (st.price) speak(gm.npc); }
+    }
+  }
+}
+function sceneCheckTiles() {
+  if (gm.locked) return;
+  var st = gm.s.steps[gm.i], b = gm.tiles;
+  if (tilesOk(b)) {
+    gm.fails = 0;
+    var said = tilesAnswer(b);
+    sceneOk(said.charAt(0).toUpperCase() + said.slice(1) + (st.q ? ";" : "."), true);
+    return;
+  }
+  gm.mistakes++; gm.fails = (gm.fails || 0) + 1;
+  gm.why = tilesSameWords(b) ? "Die Wörter stimmen, nur die Reihenfolge nicht." : "Da fehlt ein Wort, oder eins ist zu viel.";
+  render();
+}
+document.addEventListener("keydown", function (e) {
+  if (state.view !== "play" || !gm || gm.type !== "price" || e.metaKey || e.ctrlKey) return;
+  var k = e.key === "Backspace" ? "⌫" : (e.key === "." ? "," : e.key);
+  if (/^[0-9,⌫]$/.test(k)) { e.preventDefault(); priceKey(k); }
+  else if (e.key === "Enter") { e.preventDefault(); if (gm.answered) { if (!gm.ok) priceNext(); } else checkPrice(); }
+});
+
+/* =========================================================
    Ereignisse
    ========================================================= */
 app.addEventListener("click", function (e) {
   var t = e.target.closest("[data-act]");
   if (!t || t.disabled) return;
   var a = t.getAttribute("data-act");
+  if (a.indexOf("p-") === 0) { playAct(a, t); return; }
   switch (a) {
     case "tab": state.tab = t.getAttribute("data-tab"); render(); break;
     case "home": if (synth) synth.cancel(); go("home"); break;
@@ -3307,6 +4209,7 @@ app.addEventListener("click", function (e) {
     case "checkgaps": checkGaps(); break;
     case "checkwrite": checkWrite(); break;
     case "next": nextQuestion(); break;
+    case "peek": ex.peek = true; render(); break;
 
     case "dtopic": state.dtopic = t.getAttribute("data-t") || null; render(); window.scrollTo(0, 0); break;
 
