@@ -3051,17 +3051,24 @@ function makeGQ(q) {
    Sprachausgabe
    ========================================================= */
 var synth = window.speechSynthesis;
-var greekVoices = [], chosenVoice = null;
+var greekVoices = [], chosenVoice = null, greekIds = [];
+// iOS kann zwei Stimmen mit derselben voiceURI melden: ab der zweiten wird "#2" usw. angehängt
+function voiceIds(all) {
+  var n = {};
+  return all.map(function (v) { var u = v.voiceURI || v.name; n[u] = (n[u] || 0) + 1; return { v: v, id: u + (n[u] > 1 ? "#" + n[u] : "") }; });
+}
+function voiceId(v) { for (var i = 0; i < greekIds.length; i++) if (greekIds[i].v === v) return greekIds[i].id; return v.voiceURI || v.name; }
 function loadVoices() {
   if (!synth) return;
   var all = synth.getVoices() || [];
+  greekIds = voiceIds(all);
   greekVoices = all.filter(function (v) { return /^el([-_]|$)/i.test(v.lang); });
   // iOS listet z.B. "Melina" zweimal (kompakt = installiert, erweitert/premium = evtl. nicht geladen).
   // Kompakte/lokale Stimmen nach vorn, damit sie bei gleichem Namen gewinnen.
   greekVoices.sort(function (a, b) { return voiceRank(a) - voiceRank(b); });
   chosenVoice = null;
   // gespeichert wird die eindeutige voiceURI; ältere Stände hatten nur den Namen
-  greekVoices.forEach(function (v) { if (!chosenVoice && v.voiceURI && v.voiceURI === P.voice) chosenVoice = v; });
+  greekVoices.forEach(function (v) { if (!chosenVoice && voiceId(v) === P.voice) chosenVoice = v; });
   greekVoices.forEach(function (v) { if (!chosenVoice && v.name === P.voice) chosenVoice = v; });
   if (!chosenVoice && greekVoices.length) chosenVoice = greekVoices[0];
   if (state.view === "settings") render();
@@ -3076,13 +3083,14 @@ function voiceLabel(v) {
   var u = String(v.voiceURI || "").toLowerCase();
   var kind = /premium/.test(u) ? "Premium" : /enhanced/.test(u) ? "Erweitert" : /compact/.test(u) ? "Kompakt" : "";
   var dup = greekVoices.filter(function (o) { return o.name === v.name; }).length > 1;
-  return v.name + (kind ? " (" + kind + ")" : (dup ? " – " + (v.voiceURI || "?") : ""));
+  var same = greekVoices.filter(function (o) { return o.name === v.name && o.voiceURI === v.voiceURI; });
+  return v.name + (kind ? " (" + kind + ")" : (dup ? " – " + (v.voiceURI || "?") : "")) + (same.length > 1 ? " – Variante " + (same.indexOf(v) + 1) : "");
 }
 // Stimme bei jedem Sprechen frisch aus getVoices() holen (per voiceURI, nicht per Name).
 function currentVoice() {
   if (!synth || !chosenVoice) return null;
-  var all = synth.getVoices() || [];
-  for (var i = 0; i < all.length; i++) if (all[i].voiceURI === chosenVoice.voiceURI) return all[i];
+  var all = voiceIds(synth.getVoices() || []), id = voiceId(chosenVoice);
+  for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i].v;
   return chosenVoice;
 }
 var speakTimer = null, speakWatch = null, curUtter = null, voiceBroken = false;
@@ -3758,7 +3766,7 @@ function viewSettings() {
   else if (!greekVoices.length) h += "<p>Keine griechische Stimme gefunden. Unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Griechisch lässt sich eine laden.</p>";
   else {
     h += '<select id="voiceSelect" aria-label="Stimme">';
-    greekVoices.forEach(function (v, i) { h += '<option value="' + i + '"' + (chosenVoice && v.voiceURI === chosenVoice.voiceURI ? " selected" : "") + ">" + esc(voiceLabel(v)) + "</option>"; });
+    greekVoices.forEach(function (v, i) { h += '<option value="' + i + '"' + (!voiceBroken && v === chosenVoice ? " selected" : "") + ">" + esc(voiceLabel(v)) + "</option>"; });
     h += '<option value="sys"' + (voiceBroken ? " selected" : "") + ">Systemstandard (keine Stimme erzwingen)</option>";
     h += "</select>";
   }
@@ -4306,7 +4314,7 @@ app.addEventListener("change", function (e) {
     if (t.value === "sys") { chosenVoice = null; P.voice = ""; voiceBroken = true; }
     else {
       chosenVoice = greekVoices[parseInt(t.value, 10)] || null;
-      P.voice = chosenVoice ? (chosenVoice.voiceURI || chosenVoice.name) : "";
+      P.voice = chosenVoice ? voiceId(chosenVoice) : "";
       voiceBroken = false;
     }
     saveProgress(); speak("Καλημέρα");
