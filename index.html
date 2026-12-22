@@ -2579,7 +2579,7 @@ function speak(text, plain) {
     speakWatch = setTimeout(function () {
       if (started || synth.speaking) return;
       if (v) { voiceBroken = true; synth.cancel(); speak(text, true); }
-      else toast("🔊 Keine Sprachausgabe (Stimmen: " + (synth.getVoices() || []).length + ", griechisch: " + greekVoices.length + "). Lautstärke/Stummschalter prüfen oder unter ⚙︎ eine andere Stimme wählen.");
+      else toast("🔊 Keine Sprachausgabe. Ist der Stummmodus an? Dann bleibt die Computerstimme still (🎙️-Aufnahmen gehen trotzdem). Sonst Lautstärke prüfen oder unter ⚙︎ eine andere Stimme wählen. (Stimmen: " + (synth.getVoices() || []).length + ", griechisch: " + greekVoices.length + ")");
     }, 1500);
   }
   // direkt nach cancel() verschluckt WebKit das nächste speak() – kurz warten
@@ -3209,7 +3209,8 @@ function viewSettings() {
   var rates = [[0.6, "Langsam"], [0.85, "Normal"], [1.05, "Schnell"]];
   h += '<section class="set"><h2>Sprechtempo</h2><div class="seg" role="group" aria-label="Sprechtempo">';
   rates.forEach(function (r) { h += '<button data-act="rate" data-r="' + r[0] + '" aria-pressed="' + (P.rate === r[0]) + '">' + r[1] + "</button>"; });
-  h += '</div><button class="secondary" data-act="say" data-t="Καλημέρα! Τι κάνεις;">🔊 Probe hören</button></section>';
+  h += '</div><button class="secondary" data-act="say" data-t="Καλημέρα! Τι κάνεις;">🔊 Probe hören</button>' +
+    '<p class="note">🔕 Nichts zu hören? Im <b>Stummmodus</b> bleibt die Computerstimme (🔊) auf dem iPhone still – Stummschalter bzw. Aktionstaste umstellen. Die echten Aufnahmen (🎙️) spielen trotzdem.</p></section>';
   h += '<section class="set"><h2>Stimme</h2>';
   if (!synth) h += '<p class="danger">Dieser Browser unterstützt keine Sprachausgabe.</p>';
   else if (!greekVoices.length) h += "<p>Keine griechische Stimme gefunden. Unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Griechisch lässt sich eine laden.</p>";
